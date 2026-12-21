@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.local
+*.local.json
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / Expo / Next.js (future phases)
+node_modules/
+.expo/
+.next/
+dist/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.log

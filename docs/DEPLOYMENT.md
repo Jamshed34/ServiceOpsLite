@@ -9,7 +9,7 @@
 
 | Environment | Purpose | Infrastructure |
 | :--- | :--- | :--- |
-| **Local Development** | Developer machine & integration tests | Docker Compose (PostgreSQL 16, MinIO for S3, Mailpit for SMTP) + `.NET 10` API + Expo Dev Client |
+| **Local Development** | Developer machine & integration tests | Docker Compose (`postgres:16-alpine` internal `5432` mapped to host `POSTGRES_PORT=5433`, `cgr.dev/chainguard/minio`, `axllent/mailpit` bound to `127.0.0.1`) + `.NET 10` API + Expo Dev Client |
 | **Staging** | Pre-release QA, EAS preview builds, migration dry-runs | Managed container host + Managed PostgreSQL + S3-compatible bucket |
 | **Production** | Live customer traffic | Auto-scaled container(s) + Managed PostgreSQL (automated backups) + S3-compatible storage |
 
@@ -65,7 +65,8 @@ All runtime configuration is supplied via environment variables (following `.NET
 
 ## 6. Observability, Monitoring & Backups
 
-- **Structured Logging:** Serilog / OpenTelemetry JSON logs with `CorrelationId`, `TenantId` (non-PII UUID), and `UserId`.
-- **Health Checks:** `/health/live` (process up) and `/health/ready` (PostgreSQL + S3 reachable).
+- **Structured Logging:** Serilog console/JSON logs with `CorrelationId`/trace context (`TenantId` and `UserId` added in Phase 1B).
+- **OpenTelemetry:** ASP.NET Core and HttpClient tracing and metrics instrumentation configured in `ServiceOpsLite.Api`.
+- **Health Checks:** `/health/live` (self-check) and `/health/ready` (PostgreSQL connectivity check).
 - **Metrics & Alerts:** Alert on 5xx error spikes, p95 latency > 500ms, Hangfire dead-letter/failed jobs, and DB CPU/storage thresholds.
 - **Backups:** Daily automated PostgreSQL backups retained for 30 days; S3 versioning/lifecycle rules for photo durability and cleanup of orphaned temp objects.

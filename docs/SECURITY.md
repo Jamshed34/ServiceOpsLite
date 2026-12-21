@@ -95,3 +95,12 @@ Sensitive actions are recorded in `AuditLogs` with `TenantId`, `ActorUserId`, `A
 - **TLS Everywhere:** HTTPS enforced (`HSTS` enabled in production); TLS 1.2+ only.
 - **No Secrets in Source Control:** Connection strings, JWT signing keys, S3 credentials, and push/email API keys injected via environment variables or cloud secret manager (e.g., AWS Secrets Manager / Azure Key Vault / Doppler).
 - **Hangfire Dashboard:** Disabled or strictly restricted behind internal VPN / admin-only authentication in production; never exposed publicly.
+
+---
+
+## 8. Future AI Integration Security Controls (Post-MVP — See [ADR-005](decisions/ADR-005-ai-integration.md))
+
+- **Backend-Only API Keys:** OpenAI (and any future AI provider) API keys must reside exclusively on the backend—never in Expo or Next.js clients.
+- **Tenant Authorization & Quotas:** Every AI request must be authorized against the authenticated `TenantContext`, metered per `TenantId`, and bounded by usage limits.
+- **No Unvalidated Mutations:** AI outputs must never directly create, update, or delete business records without server-side validation and explicit user confirmation.
+- **Data Minimization & Retention:** Avoid sending unnecessary customer PII to AI models, and configure OpenAI Responses API response storage/retention deliberately.

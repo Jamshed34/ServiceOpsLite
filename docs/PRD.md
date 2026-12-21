@@ -148,6 +148,7 @@ To keep MVP focused and deliverable, the following are **excluded** from the ini
 6. **Live GPS Fleet Tracking** (continuous background location streaming).
 7. **Arabic & Urdu UI Translations** (MVP ships in English; i18n/RTL architecture is built in from Day 1).
 8. **Native Desktop / Tablet POS**.
+9. **AI Assistant & Insights Features** (AI Job Assistant, Quotation Assistant, Report Generator, Customer Support, Technician Assistant, Business Insights — planned as an optional, modular post-MVP capability and premium subscription differentiator; see [ADR-005](decisions/ADR-005-ai-integration.md)).
 
 ---
 

@@ -67,7 +67,12 @@ tests/
 - **API** depends on **Application** and **Infrastructure** (for DI composition root only). Controllers remain thin and delegate to Application services/handlers.
 
 ### 2.3 Modular Monolith Boundaries
-Logical modules (`Identity`, `Customers`, `Technicians`, `Jobs`, `Quotations`, `Contracts`, `Notifications`, `Subscriptions`, `Portal`) live in separate namespaces/folders with explicit public service/application interfaces. Cross-module communication happens through Application interfaces or in-process domain events—no direct cross-module database table tampering or microservices overhead.
+Logical modules (`Identity`, `Customers`, `Technicians`, `Jobs`, `Quotations`, `Contracts`, `Notifications`, `Subscriptions`, `Portal`, and the future optional `AI` module) live in separate namespaces/folders with explicit public service/application interfaces. Cross-module communication happens through Application interfaces or in-process domain events—no direct cross-module database table tampering or microservices overhead.
+
+### 2.4 Optional AI Module (Post-MVP — See [ADR-005](decisions/ADR-005-ai-integration.md))
+- Implemented as a dedicated backend module (`ServiceOpsLite.AI`) in a later phase after authentication, tenant isolation, and mobile foundations are complete.
+- Exposes a provider-independent `IAIProvider` abstraction backed initially by the **OpenAI Responses API**.
+- Enforces server-side API keys (never in Expo or Next.js), mandatory `TenantContext` authorization, per-tenant usage/cost tracking, server-side validation + user confirmation before mutating records, and graceful fallback when AI is unavailable.
 
 ---
 
@@ -137,7 +142,7 @@ The system separates **Authentication**, **Tenant Switching**, and **Refresh Tok
 - **Localization:** `i18next` + `react-i18next`, RTL-ready styling (`flexDirection` / logical margins/paddings via `I18nManager` readiness)
 
 ### 5.2 Offline Synchronization Architecture (Technician Experience)
-Field technicians frequently work in basements, rooftops, or remote sites with poor connectivity. Offline storage uses **`expo-sqlite`** with a custom offline mutation queue (WatermelonDB is explicitly not used; see [ADR-002](file:///z:/ServiceOpsLite/docs/decisions/ADR-002-offline-storage.md)).
+Field technicians frequently work in basements, rooftops, or remote sites with poor connectivity. Offline storage uses **`expo-sqlite`** with a custom offline mutation queue (WatermelonDB is explicitly not used; see [ADR-002](decisions/ADR-002-offline-storage.md)).
 
 ```text
 ┌────────────────────────────────────────────────────────┐

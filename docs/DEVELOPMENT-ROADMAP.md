@@ -5,10 +5,18 @@
 
 ---
 
-## Phase 1: Foundation, Auth & Multi-Tenancy
-**Goal:** Establish Clean Architecture solution, PostgreSQL + Docker Compose local dev, authentication, and strict multi-tenant isolation.
+## Phase 1A: Backend Foundation (Current)
+**Goal:** Establish Clean Architecture `.NET 10` solution, central NuGet package management, Docker Compose local infrastructure, EF Core `AppDbContext` foundation, observability, and test harnesses.
+- **Deliverables:**
+  - `backend/ServiceOpsLite.sln` with `Domain`, `Application`, `Infrastructure`, `Api`, `UnitTests`, `IntegrationTests`, `Directory.Build.props`, `Directory.Packages.props`.
+  - `docker-compose.yml` (PostgreSQL 16, MinIO, Mailpit) + `.env.example` + `.gitignore`.
+  - `AppDbContext` (Npgsql, no business/tenant tables yet), RFC 7807 `ProblemDetails` global exception handler, FluentValidation, Swagger/OpenAPI, Serilog, OpenTelemetry, `/health/live`, `/health/ready`, and `GET /api/v1/system/info`.
+- **Verification & Tests:**
+  - `dotnet restore`, `dotnet build`, `dotnet test` (xUnit unit tests + Testcontainers PostgreSQL integration tests), and `docker compose config` / startup health checks.
+
+## Phase 1B: Auth, Multi-Tenancy & Mobile Foundation
+**Goal:** Implement user authentication, rotating refresh tokens, strict multi-tenant isolation, and initialize the Expo mobile app.
 - **Backend Deliverables:**
-  - `.NET 10` solution (`Domain`, `Application`, `Infrastructure`, `Api`, `UnitTests`, `IntegrationTests`).
   - `User`, `Tenant`, `TenantMembership`, `RefreshToken`, `AuditLog` entities & initial EF Core migration.
   - ASP.NET Core Identity `IPasswordHasher<User>`, JWT + rotating refresh token service with reuse detection, and explicit `switch-tenant` flow.
   - `TenantResolutionMiddleware`, `ITenantContext`, EF Core global query filters, `TenantSaveChangesInterceptor`.
@@ -99,6 +107,13 @@
   - i18n string audit (zero hardcoded UI strings on mobile) and RTL layout smoke test.
   - Staging deployment, load/smoke testing, EAS production build submission.
 
+## Phase 8 (Post-MVP): Modular AI Infrastructure & Progressive Features
+**Goal:** Introduce optional, provider-independent AI capabilities as a premium subscription differentiator (see [ADR-005](decisions/ADR-005-ai-integration.md)).
+- **Deliverables:**
+  - Dedicated `ServiceOpsLite.AI` module with `IAIProvider` abstraction and OpenAI Responses API implementation.
+  - Per-tenant usage limits, AI credit/cost tracking, PII minimization, and deliberate storage retention configuration.
+  - Progressive rollout of AI Job Assistant, AI Quotation Assistant, AI Report Generator, AI Customer Support, AI Technician Assistant, and AI Business Insights (with server-side validation, user confirmation, and graceful fallback).
+
 ---
 
 ## Cross-Document Summary: Exclusions, Risks & Unresolved Decisions
@@ -118,10 +133,11 @@
 - **Risk:** No market validation has been performed yet; early pilot feedback may reprioritize Phase 5/6 features.
 
 ### Confirmed Decisions (See `docs/decisions/`)
-- [ADR-001](file:///z:/ServiceOpsLite/docs/decisions/ADR-001-portal-technology.md): Customer Portal built with Next.js + TypeScript as a separate lightweight web app.
-- [ADR-002](file:///z:/ServiceOpsLite/docs/decisions/ADR-002-offline-storage.md): Mobile offline storage uses `expo-sqlite` with a custom mutation queue (no WatermelonDB).
-- [ADR-003](file:///z:/ServiceOpsLite/docs/decisions/ADR-003-notifications.md): Expo Push + `IEmailSender` abstraction (Mailpit locally; production email provider TBD).
-- [ADR-004](file:///z:/ServiceOpsLite/docs/decisions/ADR-004-photo-limits.md): Max 10 photos/job, 5 MB max compressed upload, 1600px max width client compression.
+- [ADR-001](decisions/ADR-001-portal-technology.md): Customer Portal built with Next.js + TypeScript as a separate lightweight web app.
+- [ADR-002](decisions/ADR-002-offline-storage.md): Mobile offline storage uses `expo-sqlite` with a custom mutation queue (no WatermelonDB).
+- [ADR-003](decisions/ADR-003-notifications.md): Expo Push + `IEmailSender` abstraction (Mailpit locally; production email provider TBD).
+- [ADR-004](decisions/ADR-004-photo-limits.md): Max 10 photos/job, 5 MB max compressed upload, 1600px max width client compression.
+- [ADR-005](decisions/ADR-005-ai-integration.md): Optional modular AI (`ServiceOpsLite.AI`, `IAIProvider`, OpenAI Responses API) deferred to post-MVP after Phase 1B/1C.
 
 ### Remaining Unresolved Decisions
 1. **Production Email Provider:** Select transactional email provider (e.g., AWS SES, Resend, Postmark) prior to production launch.
